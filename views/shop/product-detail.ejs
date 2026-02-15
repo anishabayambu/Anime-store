@@ -1,0 +1,364 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container product-detail-container">
+    <div class="product-detail-grid">
+        <!-- Product Image -->
+        <div class="product-image-section">
+            <div class="main-image">
+                <img src="<%= product.image_url || '/images/placeholder.jpg' %>" 
+                     alt="<%= product.name %>"
+                     id="mainImage">
+            </div>
+            <% if (product.badge) { %>
+                <span class="detail-badge <%= product.badge.toLowerCase().replace(' ', '-') %>">
+                    <%= product.badge %>
+                </span>
+            <% } %>
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info-section">
+            <div class="product-header">
+                <span class="category-tag"><%= product.category %></span>
+                <h1><%= product.name %></h1>
+                <div class="price-stock">
+                    <span class="price">Rs. <%= parseFloat(product.price).toFixed(2) %></span>
+                    <span class="stock <%= product.stock > 0 ? 'in-stock' : 'out-of-stock' %>">
+                        <%= product.stock > 0 ? `In Stock (${product.stock} left)` : 'Out of Stock' %>
+                    </span>
+                </div>
+            </div>
+
+            <div class="product-description">
+                <h3>Description</h3>
+                <p><%= product.description || 'No description available.' %></p>
+            </div>
+
+            <% if (user && user.role === 'customer' && product.stock > 0) { %>
+                <div class="purchase-section">
+                    <form action="/cart/add" method="POST" class="add-to-cart-form">
+                        <input type="hidden" name="productId" value="<%= product.id %>">
+                        
+                        <div class="quantity-selector">
+                            <label for="quantity">Quantity:</label>
+                            <div class="qty-input-group">
+                                <button type="button" class="qty-btn" onclick="decrementQty()">-</button>
+                                <input type="number" id="quantity" name="quantity" value="1" 
+                                       min="1" max="<%= product.stock %>" readonly>
+                                <button type="button" class="qty-btn" onclick="incrementQty(<%= product.stock %>)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="submit" class="btn-add-cart">
+                                🛒 Add to Cart
+                            </button>
+                            <button type="submit" formaction="/orders/buy-now" class="btn-buy-now">
+                                ⚡ Buy Now
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            <% } else if (!user) { %>
+                <div class="login-prompt">
+                    <p>Please <a href="/auth/login">login</a> to purchase this item.</p>
+                </div>
+            <% } else if (product.stock === 0) { %>
+                <div class="out-of-stock-msg">
+                    <p>This item is currently out of stock.</p>
+                    <button class="btn-notify" disabled>Notify When Available</button>
+                </div>
+            <% } %>
+
+            <div class="product-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Category:</span>
+                    <span class="meta-value"><%= product.category %></span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Product ID:</span>
+                    <span class="meta-value">#<%= product.id %></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products (placeholder) -->
+    <div class="related-products">
+        <h3>You May Also Like</h3>
+        <p class="text-center text-muted">Related products coming soon...</p>
+    </div>
+</div>
+
+<style>
+.product-detail-container {
+    padding: 2rem 0;
+}
+
+.product-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+}
+
+@media (max-width: 968px) {
+    .product-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Image Section */
+.product-image-section {
+    position: relative;
+}
+
+.main-image {
+    background: #f8f9fa;
+    border-radius: 15px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.main-image:hover img {
+    transform: scale(1.05);
+}
+
+.detail-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    color: white;
+    font-size: 0.9rem;
+}
+
+/* Info Section */
+.product-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.category-tag {
+    display: inline-block;
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.product-header h1 {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin: 0.5rem 0;
+}
+
+.price-stock {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff6b6b;
+}
+
+.stock {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.stock.in-stock {
+    background: #d4edda;
+    color: #155724;
+}
+
+.stock.out-of-stock {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.product-description h3 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.product-description p {
+    color: #666;
+    line-height: 1.8;
+}
+
+/* Purchase Section */
+.purchase-section {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 12px;
+}
+
+.quantity-selector {
+    margin-bottom: 1.5rem;
+}
+
+.quantity-selector label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.qty-input-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+}
+
+.qty-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.qty-btn:hover {
+    background: #ff6b6b;
+    color: white;
+}
+
+.qty-input-group input {
+    width: 60px;
+    height: 40px;
+    text-align: center;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-add-cart, .btn-buy-now {
+    flex: 1;
+    min-width: 150px;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-add-cart {
+    background: #ff6b6b;
+    color: white;
+}
+
+.btn-add-cart:hover {
+    background: #ff5252;
+    transform: translateY(-2px);
+}
+
+.btn-buy-now {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-buy-now:hover {
+    background: #219a52;
+    transform: translateY(-2px);
+}
+
+.login-prompt, .out-of-stock-msg {
+    background: #fff3cd;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.login-prompt a {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.product-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.meta-item {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.meta-label {
+    color: #7f8c8d;
+}
+
+.meta-value {
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.related-products {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f0f0f0;
+}
+
+.related-products h3 {
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+}
+</style>
+
+<script>
+function incrementQty(max) {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) < max) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+
+function decrementQty() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>

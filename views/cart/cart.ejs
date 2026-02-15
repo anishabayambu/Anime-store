@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container cart-container">
+    <h2>Shopping Cart</h2>
+
+    <% if (cartItems.length === 0) { %>
+        <div class="empty-cart">
+            <p>Your cart is empty 🛒</p>
+            <a href="/shop" class="btn-primary">Continue Shopping</a>
+        </div>
+    <% } else { %>
+        <div class="cart-items">
+            <% cartItems.forEach(item => { %>
+                <div class="cart-item">
+                    <img src="<%= item.image_url %>" alt="<%= item.name %>">
+                    <div class="item-details">
+                        <h4><%= item.name %></h4>
+                        <p>Rs. <%= item.price %></p>
+                    </div>
+                    <form action="/cart/update" method="POST" class="quantity-form">
+                        <input type="hidden" name="cartId" value="<%= item.id %>">
+                        <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.stock %>">
+                        <button type="submit">Update</button>
+                    </form>
+                    <p class="item-total">Rs. <%= item.price * item.quantity %></p>
+                    <form action="/cart/remove" method="POST">
+                        <input type="hidden" name="cartId" value="<%= item.id %>">
+                        <button type="submit" class="btn-remove">×</button>
+                    </form>
+                </div>
+            <% }); %>
+        </div>
+
+        <div class="cart-summary">
+            <h3>Total: Rs. <%= total %></h3>
+            <a href="/orders/checkout" class="btn-checkout">Proceed to Checkout</a>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

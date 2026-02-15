@@ -1,0 +1,26 @@
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="/" class="logo">Kawai Store 🇳🇵</a>
+        
+        <div class="nav-links">
+            <% if (user) { %>
+                <% if (user.role === 'admin') { %>
+                    <a href="/admin/dashboard">Dashboard</a>
+                    <a href="/admin/products">Manage Products</a>
+                    <a href="/admin/orders">Orders</a>
+                <% } else { %>
+                    <a href="/shop">Shop</a>
+                    <a href="/cart">Cart</a>
+                    <a href="/orders/history">My Orders</a>
+                <% } %>
+                <a href="/auth/logout" class="btn-logout">Logout</a>
+                <span class="user-name">Hello, <%= user.full_name %></span>
+            <% } else { %>
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/auth/login" class="btn-login">Login</a>
+                <a href="/auth/register" class="btn-register">Register</a>
+            <% } %>
+        </div>
+    </div>
+</nav>

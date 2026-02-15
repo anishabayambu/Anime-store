@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <h2>Verify OTP</h2>
+        <p>Enter the 6-digit code sent to <%= email %></p>
+        
+        <% if (typeof error !== 'undefined') { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <form action="/auth/verify-otp" method="POST">
+            <input type="hidden" name="email" value="<%= email %>">
+            <input type="hidden" name="type" value="<%= type %>">
+            
+            <div class="form-group">
+                <label>OTP Code</label>
+                <input type="text" name="otp" maxlength="6" required 
+                       pattern="[0-9]{6}" placeholder="000000">
+            </div>
+
+            <button type="submit" class="btn-submit">Verify</button>
+        </form>
+
+        <p class="timer">Code expires in 5 minutes</p>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

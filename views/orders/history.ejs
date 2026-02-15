@@ -1,0 +1,230 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container orders-container">
+    <h2>📦 My Order History</h2>
+
+    <% if (orders.length === 0) { %>
+        <div class="empty-orders">
+            <div class="empty-icon">🛍️</div>
+            <h3>No orders yet</h3>
+            <p>You haven't placed any orders. Start shopping to see your orders here!</p>
+            <a href="/shop" class="btn-primary">Start Shopping</a>
+        </div>
+    <% } else { %>
+        <div class="orders-list">
+            <% orders.forEach(order => { %>
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h4>Order #<%= order.id %></h4>
+                            <span class="order-date"><%= new Date(order.created_at).toLocaleDateString('en-NP', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                        </div>
+                        <span class="order-status status-<%= order.status.toLowerCase().replace(' ', '-') %>">
+                            <%= order.status %>
+                        </span>
+                    </div>
+                    
+                    <div class="order-details">
+                        <div class="detail-row">
+                            <span class="label">Total Amount:</span>
+                            <span class="value price">Rs. <%= parseFloat(order.total_amount).toFixed(2) %></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Shipping Address:</span>
+                            <span class="value"><%= order.shipping_address %></span>
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <a href="#" class="btn-view-details" onclick="toggleDetails(<%= order.id %>); return false;">View Details</a>
+                        <% if (order.status === 'pending') { %>
+                            <form action="/orders/cancel/<%= order.id %>" method="POST" style="display: inline;">
+                                <button type="submit" class="btn-cancel" onclick="return confirm('Cancel this order?')">Cancel Order</button>
+                            </form>
+                        <% } %>
+                    </div>
+
+                    <!-- Hidden details section -->
+                    <div id="details-<%= order.id %>" class="order-items-hidden" style="display: none;">
+                        <hr>
+                        <h5>Items in this order:</h5>
+                        <p class="text-muted">Item details loading...</p>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } %>
+</div>
+
+<style>
+.orders-container {
+    padding: 2rem 0;
+    max-width: 900px;
+}
+
+.orders-container h2 {
+    margin-bottom: 2rem;
+    color: #2c3e50;
+}
+
+.empty-orders {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.order-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: transform 0.3s;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.order-info h4 {
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.order-date {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.order-status {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending { background: #fff3cd; color: #856404; }
+.status-processing { background: #cce5ff; color: #004085; }
+.status-shipped { background: #d4edda; color: #155724; }
+.status-delivered { background: #d1ecf1; color: #0c5460; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+
+.order-details {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.detail-row .label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.detail-row .value {
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.detail-row .price {
+    color: #ff6b6b;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.order-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-view-details, .btn-cancel {
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-view-details {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.btn-view-details:hover {
+    background: #bbdefb;
+}
+
+.btn-cancel {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.btn-cancel:hover {
+    background: #ffcdd2;
+}
+
+.order-items-hidden {
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
+.text-muted {
+    color: #6c757d;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .order-header {
+        flex-direction: column;
+    }
+    
+    .detail-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}
+</style>
+
+<script>
+function toggleDetails(orderId) {
+    const detailsDiv = document.getElementById(`details-${orderId}`);
+    if (detailsDiv.style.display === 'none') {
+        detailsDiv.style.display = 'block';
+    } else {
+        detailsDiv.style.display = 'none';
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>

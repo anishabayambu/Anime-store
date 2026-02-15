@@ -1,0 +1,55 @@
+kawai-store/
+├── config/
+│   └── db.js
+├── controllers/
+│   ├── authController.js
+│   ├── productController.js
+│   ├── cartController.js
+│   ├── orderController.js
+│   └── adminController.js
+├── middleware/
+│   ├── authMiddleware.js
+│   ├── errorHandler.js
+│   └── upload.js
+├── models/
+│   ├── User.js
+│   ├── Product.js
+│   ├── Cart.js
+│   ├── Order.js
+│   └── Otp.js
+├── public/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── main.js
+│   └── uploads/ (Create this empty folder for images)
+├── routes/
+│   ├── authRoutes.js
+│   ├── shopRoutes.js
+│   ├── cartRoutes.js
+│   ├── orderRoutes.js
+│   └── adminRoutes.js
+├── utils/
+│   └── emailService.js
+├── views/
+│   ├── partials/
+│   │   ├── header.ejs
+│   │   ├── footer.ejs
+│   │   └── navbar.ejs
+│   ├── auth/
+│   │   ├── login.ejs
+│   │   ├── register.ejs
+│   │   └── verify-otp.ejs
+│   ├── shop/
+│   │   ├── index.ejs
+│   │   └── product-detail.ejs
+│   ├── cart/
+│   │   └── cart.ejs
+│   ├── admin/
+│   │   ├── dashboard.ejs
+│   │   ├── add-product.ejs
+│   │   └── manage-products.ejs
+│   └── home.ejs
+├── .env
+├── server.js
+└── package.json

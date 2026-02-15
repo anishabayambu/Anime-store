@@ -1,0 +1,237 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container admin-container">
+    <div class="page-header">
+        <h1>📦 Manage Products</h1>
+        <a href="/admin/products/add" class="btn-primary">+ Add New Product</a>
+    </div>
+
+    <% if (products.length === 0) { %>
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No products yet</h3>
+            <p>Start by adding your first anime merchandise product.</p>
+            <a href="/admin/products/add" class="btn-primary">Add Product</a>
+        </div>
+    <% } else { %>
+        <div class="products-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price (Rs.)</th>
+                        <th>Stock</th>
+                        <th>Badge</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% products.forEach(product => { %>
+                        <tr>
+                            <td>
+                                <img src="<%= product.image_url || '/images/placeholder.jpg' %>" 
+                                     alt="<%= product.name %>" class="product-thumb">
+                            </td>
+                            <td class="product-name"><%= product.name %></td>
+                            <td><span class="category-badge"><%= product.category %></span></td>
+                            <td class="price">Rs. <%= parseFloat(product.price).toFixed(2) %></td>
+                            <td>
+                                <span class="stock-badge <%= product.stock > 10 ? 'in-stock' : product.stock > 0 ? 'low-stock' : 'out-of-stock' %>">
+                                    <%= product.stock %>
+                                </span>
+                            </td>
+                            <td>
+                                <% if (product.badge) { %>
+                                    <span class="badge-tag <%= product.badge.toLowerCase().replace(' ', '-') %>">
+                                        <%= product.badge %>
+                                    </span>
+                                <% } else { %>
+                                    <span class="no-badge">-</span>
+                                <% } %>
+                            </td>
+                            <td class="actions">
+                                <a href="/shop/product/<%= product.id %>" class="btn-view" target="_blank">View</a>
+                                <form action="/admin/products/delete/<%= product.id %>" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn-delete" onclick="return confirm('Delete this product?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.page-header h1 {
+    color: #2c3e50;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.products-table-container {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    background: #f8f9fa;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #2c3e50;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.admin-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.product-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.category-badge {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+}
+
+.price {
+    font-weight: 600;
+    color: #ff6b6b;
+}
+
+.stock-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stock-badge.in-stock {
+    background: #d4edda;
+    color: #155724;
+}
+
+.stock-badge.low-stock {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.stock-badge.out-of-stock {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.badge-tag {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: white;
+}
+
+.badge-tag.new-arrival { background: #3498db; }
+.badge-tag.best-seller { background: #e74c3c; }
+.badge-tag.limited-edition { background: #9b59b6; }
+.badge-tag.premium-quality { background: #f1c40f; color: #333; }
+
+.no-badge {
+    color: #bdc3c7;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-view, .btn-delete {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-view {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.btn-view:hover {
+    background: #bbdefb;
+}
+
+.btn-delete {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.btn-delete:hover {
+    background: #ffcdd2;
+}
+
+@media (max-width: 968px) {
+    .admin-table {
+        font-size: 0.9rem;
+    }
+    
+    .admin-table th,
+    .admin-table td {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .product-thumb {
+        width: 40px;
+        height: 40px;
+    }
+}
+</style>
+
+<%- include('../partials/footer') %>
